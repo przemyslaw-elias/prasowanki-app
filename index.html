@@ -142,7 +142,7 @@ input[type=range]{display:block;width:100%;height:44px;accent-color:var(--hot)}
 
 <dialog id="check"><div class="top"><h2 tabindex="-1" autofocus>Czy wszystko pasuje?</h2><button class="round" data-close aria-label="Zamknij"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <input type="file" id="checkCamera" accept="image/*" capture="environment" hidden>
-<ol id="checkTips"><li>Trzymaj telefon prosto nad planszą.</li><li>Zmieść całą planszę, z odrobiną stołu dookoła.</li><li>Zadbaj o jasne światło, bez cienia i odblasków.</li></ol>
+<ol id="checkTips"><li>Trzymaj telefon prosto nad planszą.</li><li>Zmieść całą planszę, z odrobiną stołu dookoła.</li><li>Zapal światło. Najlepiej, gdy świeci z góry, a nie z boku.</li></ol>
 <p id="checkText" role="status"></p><canvas id="checkView" aria-label="Zdjęcie ułożonych koralików"></canvas><ul id="checkList"></ul>
 <button id="checkCorners" aria-pressed="false">Popraw rogi planszy</button>
 <div class="foot"><button class="hot" id="checkSnap">Zrób zdjęcie</button></div></dialog>
@@ -699,7 +699,8 @@ $('openPatterns').onclick=openPicker
 $('drawOwn').onclick=()=>$('patterns').close()
 
 /* Obrazek na wzór */
-function lab(r,g,b){[r,g,b]=[r,g,b].map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+const LINEAR=Float64Array.from({length:256},(_,v)=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+function lab(r,g,b){[r,g,b]=[r,g,b].map(v=>LINEAR[Math.round(v)])
   const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=f((.4124*r+.3576*g+.1805*b)/.95047),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.08883)
   return[116*y-16,500*(x-y),200*(y-z)]}
 const LAB=Object.fromEntries(Object.entries(COLORS).map(([k,[,h]])=>[k,lab(...channels(h))]))
@@ -801,15 +802,16 @@ function regionAt(small,labs,sx,sy,limit,texture,share){const{w,h}=small,seed=[0
   spread(open,outside,1,rim);let mask=outside.map(v=>v?0:1)
   const squeeze=(m,keep)=>{const o=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,n=m[i-1]+m[i+1]+m[i-w]+m[i+w]+m[i];o[i]=keep?n===5:n>0}return o}
   for(let i=0;i<3;i++)mask=squeeze(mask,true)
-  const core=new Uint8Array(w*h);let big=0,label=null;for(let i=0;i<w*h;i++)if(mask[i]){const one=new Uint8Array(w*h),n=spread(mask,one,1,[i]);if(n>big){big=n;label=one}}
-  if(!label)return null
+  const parts=new Int32Array(w*h);let big=0,main=0,count=0;for(let i=0;i<w*h;i++)if(mask[i]){const n=spread(mask,parts,++count,[i]);if(n>big){big=n;main=count}}
+  if(!main)return null
+  let label=parts.map(v=>v===main?1:0)
   for(let i=0;i<3;i++)label=squeeze(label,false)
   return label}
 
 function shapeOf(mask,w,h,only){const edge=[];let area=0,touch=0,mx=0,my=0
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!mask[i])continue
     area++;mx+=x;my+=y;if(x<2||y<2||x>w-3||y>h-3)touch++;if(!mask[i-1]||!mask[i+1]||!mask[i-w]||!mask[i+w])edge.push([x,y])}
-  if(area<w*h*.004||touch>6||edge.length<20)return null
+  if(area<w*h*.004||touch>(only?edge.length*.08:6)||edge.length<20)return null
   const hull=hullOf(edge),found=[],overlap=(quad,shape)=>{const at=warp(quad);let both=0,any=0
     for(const[x,y,inside]of stencil(shape)){const[a,b]=at(x,y),m=!!mask[Math.round(b)*w+Math.round(a)];if(inside&&m)both++;if(inside||m)any++}return both/any}
   const quad=fourSides(hull);if(quad)found.push({shape:'rect',quad,score:Math.min(area/areaOf(quad),1)})
@@ -933,6 +935,12 @@ $('plateAdd').onclick=()=>{const{shape,w,h,color}=plate.found,b={id:'my'+Date.no
 /* Sprawdzanie zdjęciem. Wzór jest znany, więc szukamy go na planszy także po obrocie i przesunięciu.
    Kolory porównujemy z koralikami z tego samego zdjęcia, bo światło w domu zmienia je bardziej niż różnica między odcieniami. */
 const tone=(a,b)=>Math.hypot((a[0]-b[0])*.55,a[1]-b[1],a[2]-b[2]),middle=v=>v.sort((a,b)=>a-b)[v.length>>1]
+/* Pusty kołek w cieniu jest ciemniejszy, a w odblasku jaśniejszy i bledszy, ale zachowuje odcień planszy. Liczymy odległość do najbliższej z tych odmian. */
+const SHADES=[1.1,1.05,1,.93,.86,.79,.72,.65].map(t=>[t,t])
+const beadTone=(c,bead)=>Math.min(...[.88,.94,1,1.06,1.12].map(t=>tone(c,lit(bead,t))))
+/* Rozjaśnia kolor tak, jak zrobiłoby to mocniejsze światło. Na ciemnym zdjęciu kolory inaczej się zlewają. */
+const lit=(c,t)=>[(c[0]+16)*t-16,c[1]*t,c[2]*t]
+const bareTone=(c,plain)=>{let min=Infinity;for(const[t,k]of SHADES)min=Math.min(min,Math.hypot((c[0]+16-(plain[0]+16)*t)*.55,c[1]-plain[1]*k,c[2]-plain[2]*k));return min}
 const middleTone=list=>[0,1,2].map(k=>middle(list.map(q=>q[k])))
 const OCCUPIED=16,RING=Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6),Math.sin(i*Math.PI/6)])
 function gridOn(quad,b){const e=extent(b),at=warp(quad),hw=(e.w-1)/2+EDGE,hh=(e.h-1)/2+EDGE;return(x,y)=>at(x/hw,y/hh)}
@@ -941,19 +949,19 @@ function pixel({w,h,data},[x,y]){const i=(Math.min(h-1,Math.max(0,Math.round(y))
 /* Dobre położenie siatki to takie, w którym pierścień wokół każdego kołka ma jeden kolor, a środek wyraźnie inny.
    Najpierw przegląda przesunięcia i rozciągnięcia, potem poprawia każdy róg osobno. Koraliki widać lepiej niż kołki, więc liczą się przede wszystkim one. */
 function settle(photo,quad,b){const p=pegs(b),{w,h,data}=photo,few=(list,n)=>list.length>n?Array.from({length:n},(_,i)=>list[Math.floor(i*list.length/n)]):list
-  const view=readBeads(photo,quad,b),filled=few(p.filter((_,i)=>view.full[i]),160),bare=p.filter((_,i)=>!view.full[i]),ex=extent(b),hw=(ex.w-1)/2+EDGE,hh=(ex.h-1)/2+EDGE,dots=new Float32Array(21)
+  const view=readBeads(photo,quad,b),odd=view.seen.map((c,i)=>[bareTone(c,view.plain[i]),i]).sort((a,b)=>b[0]-a[0]).slice(0,Math.min(90,p.length>>2)).filter(q=>q[0]>8).map(q=>q[1]),picked=new Set(odd),filled=odd.map(i=>p[i]),bare=p.filter((_,i)=>!picked.has(i)),ex=extent(b),hw=(ex.w-1)/2+EDGE,hh=(ex.h-1)/2+EDGE,dots=new Float32Array(21)
   const cost=(list,at)=>{let sum=0
     for(const[x,y]of list){for(let i=0;i<7;i++){const r=i<6?.36:0,[px,py]=at((x+(i<6?RING[i*2][0]:0)*r)/hw,(y+(i<6?RING[i*2][1]:0)*r)/hh),o=(Math.min(h-1,Math.max(0,Math.round(py)))*w+Math.min(w-1,Math.max(0,Math.round(px))))*4;for(let k=0;k<3;k++)dots[i*3+k]=data[o+k]}
       let off=0,peak=0;for(let k=0;k<3;k++){let m=0;for(let i=0;i<6;i++)m+=dots[i*3+k]/6;for(let i=0;i<6;i++)off+=Math.abs(dots[i*3+k]-m);peak+=Math.abs(dots[18+k]-m)}
       sum+=Math.min(400,off)-Math.min(150,peak)}
     return sum}
-  const some=[...filled,...few(bare,120)],starts=[];let flat=warp(quad)
+  const some=[...few(filled,60),...few(bare,50)],starts=[];let flat=warp(quad)
   if(b.shape==='circle'){let low=Infinity,top=flat;for(let deg=-30;deg<30;deg+=2.5){const c=Math.cos(deg*Math.PI/180),n=Math.sin(deg*Math.PI/180)
       for(const dx of[-.3,0,.3])for(const dy of[-.3,0,.3]){const at=(x,y)=>flat(x*c-y*n+dx/hw,x*n+y*c+dy/hh),v=cost(some,at);if(v<low){low=v;top=warp(cornersOf(-1,-1,1,1).map(q=>flat(q[0]*c-q[1]*n,q[0]*n+q[1]*c)))}}}
     flat=top}
   const sizes=[-1,-.5,0,.5,1],moves=[-.6,-.45,-.3,-.15,0,.15,.3,.45,.6]
   for(const gx of sizes)for(const gy of sizes){const best={low:Infinity};starts.push(best);for(const dx of moves)for(const dy of moves){const at=(x,y)=>flat(x*(1+gx/2/hw)+dx/hw,y*(1+gy/2/hh)+dy/hh),low=cost(some,at);if(low<best.low){best.low=low;best.quad=cornersOf(-1,-1,1,1).map(q=>at(...q))}}}
-  const all=[...filled,...few(bare,300)],pitch=near(quad[0],quad[1])/(hw*2);let now=null,low=0
+  const all=[...filled,...few(bare,130)],pitch=near(quad[0],quad[1])/(hw*2);let now=null,low=0
   const attempt=q=>{const c=cost(all,warp(q));if(c<low){low=c;now=q;return true}return false}
   const ends=starts.sort((a,b)=>a.low-b.low).slice(0,6).map(q=>{now=q.quad;low=cost(all,warp(now));for(const size of[.3,.15,.07,.035]){const d=size*pitch
     for(let round=0;round<4;round++){let moved=false
@@ -963,19 +971,29 @@ function settle(photo,quad,b){const p=pegs(b),{w,h,data}=photo,few=(list,n)=>lis
     return{now,low}})
   return ends.sort((a,b)=>a.low-b.low).map(q=>q.now)}
 
-/* Kolor pierścienia przy każdym kołku i kolor pustej planszy w jego okolicy, wzięty z brzegu za skrajnymi kołkami. */
+/* Kolor pierścienia przy każdym kołku i kolor pustej planszy w jego okolicy. */
 function readBeads(photo,quad,b){const at=gridOn(quad,b),p=pegs(b),rim=[]
-  const seen=p.map(([x,y])=>{const v=[];for(const r of[.3,.36,.42])for(const[a,o]of RING)v.push(lab(...pixel(photo,at(x+a*r,y+o*r))));return middleTone(v)})
-  for(const[x,y]of p){let sx=0,sy=0;for(const q of p)if(Math.hypot(q[0]-x,q[1]-y)<1.6){sx+=x-q[0];sy+=y-q[1]}
-    const r=Math.hypot(sx,sy);if(r>1.5)rim.push([x+sx/r*.8,y+sy/r*.8])}
-  const colors=rim.map(q=>lab(...pixel(photo,at(...q)))),usual=middleTone(colors),good=rim.map((q,i)=>[q,colors[i]]).filter(q=>tone(q[1],usual)<14)
+  const seen=p.map(([x,y])=>middleTone(RING.map(([a,o])=>lab(...pixel(photo,at(x+a*.36,y+o*.36))))))
+  if(b.open)for(const[x,y]of p)rim.push([x+.5,y+.5]);else for(const[x,y]of p){let sx=0,sy=0;for(const q of p)if(Math.hypot(q[0]-x,q[1]-y)<1.6){sx+=x-q[0];sy+=y-q[1]}
+    const r=Math.hypot(sx,sy);if(r>1.5)rim.push([x+sx/r*.55,y+sy/r*.55])}
+  const raw=rim.map(q=>lab(...pixel(photo,at(...q)))),boost=Math.min(1.7,Math.max(1,60/(middleTone(raw)[0]+16))),colors=raw.map(c=>lit(c,boost)),usual=middleTone(colors),good=rim.map((q,i)=>[q,colors[i]]).filter(q=>tone(q[1],usual)<14)
   const plain=p.map(([x,y])=>{if(!good.length)return usual;let all=0;const o=[0,0,0];for(const[q,c]of good){const f=1/(4+(q[0]-x)**2+(q[1]-y)**2);all+=f;for(let k=0;k<3;k++)o[k]+=c[k]*f}return o.map(v=>v/all)})
-  return{seen,plain,usual,full:seen.map((c,i)=>tone(c,plain[i])>OCCUPIED)}}
+  seen.forEach((c,i)=>seen[i]=lit(c,boost))
+  return{seen,plain,usual,boost,full:seen.map((c,i)=>bareTone(c,plain[i])>OCCUPIED)}}
 
-/* Każde ułożenie wzoru to lista: kołek wzoru, kołek na zdjęciu. Wygrywa to, które najlepiej pasuje. */
+/* Koralik bywa luźny i stoi trochę obok kołka albo krzywo. Szukamy obok miejsca, w którym cały pierścień ma jeden kolor. */
+function centreBead(photo,at,[x,y]){let low=Infinity,best=[x,y]
+  for(const r of[0,.12,.24,.34])for(let i=0;i<(r?12:1);i++){const cx=x+RING[i][0]*r,cy=y+RING[i][1]*r,v=RING.map(([a,o])=>pixel(photo,at(cx+a*.36,cy+o*.36)));let off=r*120
+    for(let k=0;k<3;k++){const m=v.reduce((t,q)=>t+q[k],0)/12;for(const q of v)off+=Math.abs(q[k]-m)}
+    if(off<low){low=off;best=[cx,cy]}}
+  return best}
+function ringTone(photo,at,[x,y]){const v=[];for(const r of[.3,.36,.42])for(const[a,o]of RING)v.push(lab(...pixel(photo,at(x+a*r,y+o*r))));return middleTone(v)}
+
+/* Każde ułożenie wzoru to lista: kołek wzoru, kołek na zdjęciu. W dobrym ułożeniu miejsca o tym samym kolorze we wzorze są podobne na zdjęciu,
+   a puste od nich różne. Liczy się więc, jaką część różnic między kolorami tłumaczy wzór. Dzięki temu światło prawie nie ma znaczenia. */
 function placePattern(view,b,turns){const own=pegs(board),target=pegs(b),ids=Object.keys(beads).map(Number).filter(i=>own[i]),rect=b.shape==='rect'
   const around=own.flatMap((q,i)=>!beads[i]&&ids.some(j=>near(q,own[j])<1.5)?[i]:[]),axis=b.shape==='star'?own[0]:[0,0]
-  const blind=new Set(Object.keys(COLORS).filter(k=>tone(LAB[k],lab(...channels(board.color)))<OCCUPIED+4)),sure=ids.filter(i=>!blind.has(beads[i])),list=sure.length?sure:ids
+  const blind=new Set(Object.keys(COLORS).filter(k=>tone(LAB[k],plateTone(b,view))<OCCUPIED+4)),sure=ids.filter(i=>!blind.has(beads[i])),list=sure.length?sure:ids
   const fits=Object.fromEntries(Object.keys(COLORS).map(k=>[k,view.seen.map((c,i)=>view.full[i]?.5+.5*Math.max(0,1-tone(c,LAB[k])/60):-.4)]))
   let best={score:-9}
   for(const deg of turns){const c=Math.cos(deg*Math.PI/180),n=Math.sin(deg*Math.PI/180),turn=([x,y])=>[(x-axis[0])*c-(y-axis[1])*n+axis[0],(x-axis[0])*n+(y-axis[1])*c+axis[1]]
@@ -983,60 +1001,103 @@ function placePattern(view,b,turns){const own=pegs(board),target=pegs(b),ids=Obj
       const i=Math.round(x+(b.w-1)/2),j=Math.round(y+(b.h-1)/2);return i<0||j<0||i>=b.w||j>=b.h?-1:j*b.w+i}
     const spots=list.map(i=>turn(own[i])),empty=around.map(i=>turn(own[i])),xs=spots.map(q=>q[0]),ys=spots.map(q=>q[1]),hw=(b.w-1)/2+1.2,hh=(b.h-1)/2+1.2
     const shifts=(v,half)=>rect?span(Math.ceil(-half-Math.min(...v)),Math.floor(half-Math.max(...v))):[0]
+    const kinds=[...new Set(ids.map(i=>beads[i]))],group=[...ids.map(i=>kinds.indexOf(beads[i])),...around.map(()=>kinds.length)],every=[...ids,...around].map(i=>turn(own[i])),sums=Array.from({length:kinds.length+1},()=>new Float64Array(4))
     for(const dx of shifts(xs,hw))for(const dy of shifts(ys,hh)){let sum=0
       spots.forEach((q,n)=>{const i=find([q[0]+dx,q[1]+dy]);sum+=i<0?-.4:fits[beads[list[n]]][i]})
       for(const q of empty){const i=find([q[0]+dx,q[1]+dy]);if(i>=0&&view.full[i])sum-=.4}
-      const score=sum/list.length-.0005*(Math.abs(dx)+Math.abs(dy))-(deg?.002:0)
-      if(score>best.score)best={score,map:i=>{const q=turn(own[i]);return find([q[0]+dx,q[1]+dy])}}}}
+      for(const g of sums)g.fill(0)
+      let square=0;every.forEach((q,n)=>{const i=find([q[0]+dx,q[1]+dy]);if(i<0)return
+        const c=view.seen[i],g=sums[group[n]],l=c[0]*.55;g[0]+=l;g[1]+=c[1];g[2]+=c[2];g[3]++;square+=l*l+c[1]*c[1]+c[2]*c[2]})
+      const all=[0,0,0,0];let within=square;for(const g of sums)if(g[3]){within-=(g[0]**2+g[1]**2+g[2]**2)/g[3];for(let k=0;k<4;k++)all[k]+=g[k]}
+      const total=square-(all[0]**2+all[1]**2+all[2]**2)/(all[3]||1),clear=(total-within)/(total+all[3]*30)
+      const score=.65*clear*all[3]/every.length+.35*sum/list.length-.0005*(Math.abs(dx)+Math.abs(dy))-(deg?.002:0)
+      if(score>best.score)best={score,deg,map:i=>{const q=turn(own[i]);return find([q[0]+dx,q[1]+dy])}}}}
   return{...best,ids,around}}
 
 const linear=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,screen=v=>255*Math.min(1,v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)
-function judge(photo,quad,b,view,place){const at=gridOn(quad,b),p=pegs(b),spots=place.ids.map(i=>({i,to:place.map(i),want:beads[i]})).filter(q=>q.to>=0),groups={}
+/* Wspólna poprawka położenia dla całego obrazka: przesunięcie i pochylenie, które najlepiej tłumaczą, gdzie naprawdę stoją koraliki. */
+function leanOf(points,targets){const n=points.length;if(n<8)return q=>q
+  const mx=points.reduce((t,q)=>t+q[0],0)/n,my=points.reduce((t,q)=>t+q[1],0)/n;let xx=n*.3,yy=n*.3,xy=0;const sums=[0,1].map(()=>[0,0,0])
+  points.forEach(([x,y],i)=>{const u=x-mx,v=y-my;xx+=u*u;yy+=v*v;xy+=u*v;for(const k of[0,1]){const d=targets[i][k]-points[i][k];sums[k][0]+=d;sums[k][1]+=d*u;sums[k][2]+=d*v}})
+  const det=xx*yy-xy*xy,fit=sums.map(([o,a,b])=>[o/n,(a*yy-b*xy)/det,(b*xx-a*xy)/det]);return([x,y])=>fit.map(([o,a,b],k)=>(k?y:x)+o+a*(x-mx)+b*(y-my))}
+function judge(photo,quad,b,rough,place){const at=gridOn(quad,b),p=pegs(b).slice(),view={...rough,seen:rough.seen.slice(),full:rough.full.slice()}
+  const taken=new Set(place.ids.map(place.map)),close=p.map((_,i)=>i).filter(i=>!taken.has(i)&&[...taken].some(j=>j>=0&&near(p[i],p[j])<3.2)),
+    typical=close.length&&middleTone(close.map(i=>view.seen[i])),empty=close.filter(i=>bareTone(view.seen[i],typical)<OCCUPIED+4)
+  if(empty.length>5)view.plain=view.plain.map((c,i)=>{const[x,y]=pegs(b)[i],nearest=empty.map(j=>[near(p[j],[x,y]),j]).sort((a,b)=>a[0]-b[0]).slice(0,7);return middleTone(nearest.map(q=>view.seen[q[1]]))})
+  for(const i of taken)if(i>=0)view.full[i]=bareTone(view.seen[i],view.plain[i])>OCCUPIED
+  const all=[...place.ids,...place.around].map(place.map).filter(i=>i>=0),laid=place.ids.map(place.map).filter(i=>i>=0&&view.full[i])
+  for(let round=0;round<3;round++){const move=leanOf(laid.map(i=>p[i]),laid.map(i=>centreBead(photo,at,p[i])));for(const i of all)p[i]=move(p[i])}
+  for(const i of all){p[i]=centreBead(photo,at,p[i]);view.seen[i]=lit(ringTone(photo,at,p[i]),view.boost);view.full[i]=bareTone(view.seen[i],view.plain[i])>OCCUPIED}
+  const spots=place.ids.map(i=>({i,to:place.map(i),want:beads[i]})).filter(q=>q.to>=0),groups={}
   for(const q of spots)if(view.full[q.to])(groups[q.want]??=[]).push(q.to)
   /* Jak światło na zdjęciu zmienia kolory: liczymy to z dużych grup, żeby ocenić też pojedyncze koraliki. */
   const rgbAt=i=>{const[x,y]=p[i];return[0,1,2].map(k=>middle(RING.map(([a,o])=>pixel(photo,at(x+a*.36,y+o*.36))[k])))}
   const top=[.02,.02,.02],low=[.02,.02,.02];for(const[k,list]of Object.entries(groups)){if(list.length<4)continue
     const c=channels(COLORS[k][1]).map(linear),seen=[0,1,2].map(n=>middle(list.map(i=>linear(rgbAt(i)[n]))));for(let n=0;n<3;n++){top[n]+=c[n]*seen[n];low[n]+=c[n]**2}}
-  const gain=top.map((v,n)=>Math.min(1.6,Math.max(.35,v/low[n]))),usual=Object.fromEntries(Object.entries(COLORS).map(([k,[,h]])=>[k,lab(...channels(h).map((v,n)=>screen(linear(v)*gain[n])))])),centre={...usual},swapped=[]
-  const closest=(c,set)=>Object.keys(set).reduce((m,k)=>tone(c,set[k])<tone(c,set[m])?k:m)
+  const light=(top[0]+top[1]+top[2])/(low[0]+low[1]+low[2]),gain=top.map((v,n)=>Math.min(1.6,light*1.25,Math.max(.12,light*.7,v/low[n]))),usual=Object.fromEntries(Object.entries(COLORS).map(([k,[,h]])=>[k,lit(lab(...channels(h).map((v,n)=>screen(linear(v)*gain[n]))),view.boost)])),centre={...usual},swapped=[]
+  const closest=(c,set)=>Object.keys(set).reduce((m,k)=>beadTone(c,set[k])<beadTone(c,set[m])?k:m)
   for(const[k,list]of Object.entries(groups)){if(list.length<4)continue
     centre[k]=middleTone(list.map(i=>view.seen[i]));const other=closest(centre[k],usual);if(other!==k&&tone(centre[k],usual[k])>45&&tone(centre[k],usual[other])<25)swapped.push([k,other])}
-  const result={missing:[],wrong:[],extra:[],unsure:[],good:0,swapped},gone=new Set(swapped.map(q=>q[1]))
-  for(const{to,want}of spots){const c=view.seen[to],own=tone(c,centre[want]),bare=tone(c,view.plain[to]);
-    if(Math.min(tone(centre[want],view.plain[to]),tone(LAB[want],lab(...channels(board.color))))<OCCUPIED+4){const seen=closest(c,centre);if(bare>28&&seen!==want&&own>tone(c,centre[seen])+12)result.wrong.push({to,want,seen});else result.unsure.push({to,want})}
+  const result={spots:p,missing:[],wrong:[],extra:[],unsure:[],good:0,swapped},gone=new Set(swapped.map(q=>q[1]))
+  for(const{to,want}of spots){const c=view.seen[to],own=beadTone(c,centre[want]),bare=bareTone(c,view.plain[to]);
+    if(Math.min(tone(centre[want],view.plain[to]),tone(LAB[want],plateTone(b,view)))<OCCUPIED+4){const seen=closest(c,centre);if(bare>28&&seen!==want&&own>beadTone(c,centre[seen])+12)result.wrong.push({to,want,seen});else result.unsure.push({to,want})}
     else if(bare<OCCUPIED&&bare<own)result.missing.push({to,want})
     else{const rivals=Object.fromEntries(Object.entries(centre).filter(([k])=>k===want||!gone.has(k))),seen=closest(c,rivals)
-      if(seen!==want&&own>28&&own>tone(c,rivals[seen])+12)result.wrong.push({to,want,seen});else result.good++}}
+      if(seen!==want&&own>26&&own>beadTone(c,rivals[seen])+12)result.wrong.push({to,want,seen});else result.good++}}
   if(!half)for(const i of place.around){const to=place.map(i);if(to<0||!view.full[to])continue
-    const c=view.seen[to],seen=closest(c,centre),bare=tone(c,view.plain[to]);if(bare>24&&tone(c,centre[seen])<bare*.8)result.extra.push({to,seen})}
+    const c=view.seen[to],seen=closest(c,centre),bare=bareTone(c,view.plain[to]);if(bare>24&&beadTone(c,centre[seen])<bare*.8)result.extra.push({to,seen})}
   return result}
 
-/* Plansza może być na zdjęciu obrócona, dlatego prostokąt sprawdzamy w obu ułożeniach. */
-function inspect(photo,quad,exact){const{shape,w,h}=board,ways=shape!=='rect'?[{b:board,turns:{circle:[0,60,120,180,240,300],hex:[0,60,120,180,240,300],star:[0,72,144,216,288]}[shape]??[0]}]:
-    w===h?[{b:board,turns:[0,90,180,270]}]:[{b:board,turns:[0,180]},{b:plateBoard('rect',h,w),turns:[90,270]}]
-  let best=null;for(const{b,turns}of ways){const found=exact?{quad}:fitPegs(photo,quad,shape,{w:b.w,h:b.h??b.w});if(!found)continue
+const plateTone=(b,view)=>b.color?lab(...channels(b.color)):view.usual
+/* Prostokątna plansza na zdjęciu bywa inna niż wybrana w aplikacji, dlatego liczymy jej kołki i próbujemy też pozostałych. */
+function likelyBoards(photo,quad){if(board.shape!=='rect')return[board]
+  const free=fitPegs(photo,quad,'rect'),known=[board,...allBoards().filter(b=>b.shape==='rect'&&b!==board)],list=known.flatMap(b=>b.w===b.h?[b]:[b,{...b,id:b.id+'-turned',w:b.h,h:b.w}])
+  /* Koraliki zasłaniają kołki, więc wynik bliski znanej planszy to pewnie ona. */
+  if(free&&!list.some(b=>Math.abs(b.w-free.w)<4&&Math.abs(b.h-free.h)<4))list.push({...plateBoard('rect',free.w,free.h),color:null})
+  const score=b=>(fitPegs(photo,quad,'rect',b)?.score??-1)+(b.w===free?.w&&b.h===free?.h?.05:0)+(b===board?.02:0)
+  return list.map(b=>({b,score:score(b)})).sort((a,b)=>b.score-a.score).slice(0,3).map(q=>q.b)}
+/* Plansza może być na zdjęciu obrócona, dlatego sprawdzamy wzór w każdym ułożeniu. */
+const TURNS={rect:[0,90,180,270],circle:[0,60,120,180,240,300],hex:[0,60,120,180,240,300],star:[0,72,144,216,288],heart:[0]}
+const ENOUGH=.6
+function inspect(photo,quad,exact,only){let best=null
+  for(const[n,b]of(only?[only]:likelyBoards(photo,quad)).entries()){if(best&&performance.now()>hurry)break
+    const found=exact?{quad}:fitPegs(photo,quad,b.shape,{w:b.w,h:b.h??b.w});if(!found)continue
     /* Druga próba od samego obrysu, trzecia od najlepszego dotąd wyniku. */
-    for(const next of[()=>found.quad,()=>quad,()=>best.quad]){if(best?.b===b&&best.place.score>.7)break
-      const start=next();for(const fine of settle(photo,start,b)){const view=readBeads(photo,fine,b),place=placePattern(view,b,turns)
-      /* Podłoga albo stół też mogą przypominać planszę, ale mają inny kolor. */
-      const rank=place.score-tone(view.usual,lab(...channels(board.color)))/100
-      if(!best||rank>best.rank)best={b,quad:fine,view,place,rank}}}}
+    let top=null;for(const next of[()=>found.quad,()=>quad,()=>top?.quad??quad]){if(top?.place.score>ENOUGH||top&&performance.now()>hurry)break
+      for(const fine of settle(photo,next(),b)){const view=readBeads(photo,fine,b),place=placePattern(view,b,TURNS[b.shape]);if(!place.map)continue
+        /* Podłoga albo stół też mogą przypominać planszę, ale mają inny kolor. */
+        const rank=place.score-(b.color?tone(view.usual,plateTone(b,view))/250:.2);if(!top||place.score>top.place.score)top={b,quad:fine,view,place,rank}}}
+    if(top){top.worth=top.place.score-(b.color?0:.08)-.06*n;if(!best||top.worth>best.worth)best=top}
+    if(best?.place.score>ENOUGH)break}
   return best}
-/* Plansza otacza obrazek, więc zaczynamy od największych obszarów. Mniejsze to zwykle sam obrazek. */
-function findPattern(photo,small){const k=small.w/photo.w,labs=labsOf(small),done=new Uint8Array(small.w*small.h),plates=[];small.texture??=textureOf(small)
+
+/* Plansza otacza obrazek, więc zaczynamy od dużych obszarów w kolorze którejś z plansz. Mniejsze to zwykle sam obrazek. */
+const BUDGET=5000
+let hurry=Infinity
+function findPattern(photo,small){hurry=performance.now()+BUDGET;const k=small.w/photo.w,labs=labsOf(small),done=new Uint8Array(small.w*small.h),plates=[];small.texture??=textureOf(small)
   for(const[x,y]of[[.5,.5],[.35,.35],[.65,.65],[.65,.35],[.35,.65],[.5,.25],[.5,.75],[.25,.5],[.75,.5],[.5,.15],[.5,.85]]){const sx=Math.round(x*small.w),sy=Math.round(y*small.h);if(done[sy*small.w+sx])continue
     const look=ways=>{let top=null;for(const way of ways){const region=regionAt(small,labs,sx,sy,...way),f=region&&shapeOf(region,small.w,small.h,board.shape);if(f&&(!top||f.score>top.score+.004))top={...f,region}}
       if(!top||top.score<.72)return 0
-      const quad=top.quad.map(q=>q.map(v=>(v+.5)/k));if(!plates.some(q=>q.quad.every((v,n)=>near(v,quad[n])<photo.w*.01)))plates.push({quad,score:top.score,area:areaOf(quad)})
+      const quad=top.quad.map(q=>q.map(v=>(v+.5)/k));if(!plates.some(q=>q.quad.every((v,n)=>near(v,quad[n])<photo.w*.01))){const inside=[];top.region.forEach((v,i)=>{if(v&&i%5===0)inside.push(labs.slice(i*3,i*3+3))})
+        const color=middleTone(inside),off=Math.min(...allBoards().filter(b=>b.shape===board.shape).map(b=>tone(color,lab(...channels(b.color)))))
+        plates.push({quad,score:top.score,worth:areaOf(quad)*top.score**4*Math.exp(-off/25)})}
       if(top.score>.9)top.region.forEach((v,i)=>{if(v)done[i]=1})
       return top.score}
     if(look([[5],[8],[11],[15],[20],[26],[34]])<.93)look([10,18].flatMap(limit=>[.35,.5,.7].map(share=>[limit,small.texture,share])))}
   let best=null
-  for(const{quad,score}of plates.sort((a,b)=>b.area*b.score**4-a.area*a.score**4).slice(0,4)){const f=inspect(photo,quad)
+  for(const{quad,score}of plates.sort((a,b)=>b.worth-a.worth).slice(0,4)){if(best&&performance.now()>hurry)break
+    const f=inspect(photo,quad)
     if(!f)continue
     f.rank+=score;if(!best||f.rank>best.rank)best=f
-    if(best.place.score>.7&&score>.9)break}
-  return best}
+    if(best.place.score>ENOUGH&&score>.9)break}
+  if(best?.place.score>ENOUGH||board.shape!=='rect')return best
+  const close=closeUp(photo);return close&&!(best?.place.score>close.place.score-.15)?close:best}
+/* Z bliska brzegów planszy nie widać. Wtedy siatkę wyznaczają same kołki na całym zdjęciu. */
+function closeUp(photo){const{w,h}=photo,grids=[];let best=null
+  for(const deg of[0,-4,4,-8,8,-12,12]){const c=Math.cos(deg*Math.PI/180),n=Math.sin(deg*Math.PI/180),k=1/(Math.abs(c)+Math.abs(n)*Math.max(w/h,h/w)),quad=cornersOf(-w/2*k,-h/2*k,w/2*k,h/2*k).map(([x,y])=>[w/2+x*c-y*n,h/2+x*n+y*c]),grid=fitPegs(photo,quad,'rect');if(grid)grids.push(grid)}
+  for(const g of grids.sort((a,b)=>b.score-a.score).slice(0,3)){const f=inspect(photo,g.quad,true,{...plateBoard('rect',g.w,g.h),color:null,open:true});if(f&&(!best||f.place.score>best.place.score))best=f
+    if(best?.place.score>ENOUGH)break}
+  return best?.place.score>.45?best:null}
 
 let check=null
 const nameOf=(k,n)=>`${COLORS[k][0].toLowerCase()} × ${n}`
@@ -1046,31 +1107,36 @@ function drawMark(c,x,y,r,kind,k){c.lineJoin=c.lineCap='round'
   if(kind!=='extra'){ring();c.fillStyle=COLORS[k][1];c.fill()}
   ring();line(r*.62,'#1b1300');line(r*.36,kind==='missing'?'#fff':'#ff2d3f')
   if(kind==='extra'){c.beginPath();c.moveTo(x-r*.5,y-r*.5);c.lineTo(x+r*.5,y+r*.5);c.moveTo(x+r*.5,y-r*.5);c.lineTo(x-r*.5,y+r*.5);line(r*.6,'#1b1300');line(r*.34,'#ff2d3f')}}
+/* Telefon trzymany płasko nad stołem zapisuje zdjęcie bokiem. Obracamy je o ćwiartki, żeby obrazek stał tak jak we wzorze. */
+function quarters(){const{found,moving,result}=check;if(moving||!result)return 0
+  const a=found.place.deg*Math.PI/180,at=gridOn(found.quad,found.b),[x0,y0]=at(0,0),[x1,y1]=at(Math.cos(a),Math.sin(a));return(Math.round(Math.atan2(y0-y1,x1-x0)/Math.PI*2)+4)%4}
 /* Zdjęcie zbliżone do obrazka, a przy poprawianiu rogów do całej planszy. */
 function drawCheck(){const{photo,found,moving,result}=check,cv=$('checkView'),c=cv.getContext('2d'),d=devicePixelRatio||1,at=found&&gridOn(found.quad,found.b)
   let area=[[0,0],[photo.w,photo.h]];if(moving&&!check.hold||!moving&&result)area=moving?found.quad:found.place.ids.map(found.place.map).filter(i=>i>=0).map(i=>at(...pegs(found.b)[i]))
   if(moving&&check.hold)area=null
   if(area){const xs=area.map(q=>q[0]),ys=area.map(q=>q[1]),pitch=found?near(at(0,0),at(1,0)):0,edge=moving?photo.w*.06:result?pitch*2:0,x0=Math.max(0,Math.min(...xs)-edge),y0=Math.max(0,Math.min(...ys)-edge),w=Math.min(photo.w,Math.max(...xs)+edge)-x0,h=Math.min(photo.h,Math.max(...ys)+edge)-y0
-    check.box={x0,y0,w,h,s:Math.min(Math.min($('check').clientWidth-32,680)/w,innerHeight*.45/h)}}
-  const{x0,y0,w,h,s}=check.box;cv.width=w*s*d;cv.height=h*s*d;cv.style.width=w*s+'px';cv.style.height=h*s+'px'
-  c.scale(d,d);c.scale(s,s);c.translate(-x0,-y0);c.drawImage(photo.canvas,0,0)
+    const turn=quarters(),[wide,tall]=turn%2?[h,w]:[w,h];check.box={x0,y0,w,h,wide,tall,turn,s:Math.min(Math.min($('check').clientWidth-32,680)/wide,innerHeight*.45/tall)}}
+  const{x0,y0,w,h,wide,tall,turn,s}=check.box;cv.width=wide*s*d;cv.height=tall*s*d;cv.style.width=wide*s+'px';cv.style.height=tall*s+'px'
+  c.scale(d,d);c.scale(s,s);c.translate(wide/2,tall/2);c.rotate(turn*Math.PI/2);c.translate(-x0-w/2,-y0-h/2);c.drawImage(photo.canvas,0,0)
   if(!found)return
   if(moving){c.beginPath();for(const q of found.quad)c.lineTo(...q);c.closePath();c.lineWidth=3/s;c.strokeStyle='#d7263d';c.stroke()
     for(const q of pegs(found.b)){c.beginPath();c.arc(...at(...q),2/s,0,7);c.fillStyle='#d7263d';c.fill()}
     for(const q of found.quad){c.beginPath();c.arc(...q,12/s,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=4/s;c.stroke()}return}
   if(!result)return
-  const size=near(at(0,0),at(1,0))*.4;for(const kind of['missing','wrong','extra'])for(const q of result[kind])drawMark(c,...at(...pegs(found.b)[q.to]),size,kind,q.want)}
+  const size=near(at(0,0),at(1,0))*.4;for(const kind of['missing','wrong','extra'])for(const q of result[kind])drawMark(c,...at(...result.spots[q.to]),size,kind,q.want)}
 function showCheck(){const{result:r,found}=check,rows=[],row=(kind,k,text)=>{const li=document.createElement('li'),cv=document.createElement('canvas'),d=devicePixelRatio||1;if(kind){cv.width=cv.height=36*d;cv.style.width=cv.style.height='36px';const c=cv.getContext('2d');c.scale(d,d);drawMark(c,18,18,12,kind,k);li.append(cv)}
     li.append(text);rows.push(li)}
   $('checkTips').hidden=true;$('checkSnap').textContent='Zrób nowe zdjęcie';$('checkCorners').hidden=!found;$('checkCorners').textContent=check.moving?'Sprawdź jeszcze raz':'Popraw rogi planszy';$('checkCorners').setAttribute('aria-pressed',check.moving);$('checkView').classList.toggle('moving',check.moving);$('checkView').hidden=false
   let text='';if(check.moving)text='Ustaw białe kółka na rogach planszy, tak żeby kropki leżały na kołkach.'
   else if(r){const bad=r.missing.length+r.wrong.length+r.extra.length,first=(list,key)=>tally(list.map(q=>q[key]))[0][0]
     text=bad?`Do poprawy: ${bad}. Zobacz na zdjęciu.`:r.unsure.length?`Dobrze! Pasuje ${r.good} ${beadWord(r.good)}.`:`Brawo! Wszystko na swoim miejscu, ${r.good} ${beadWord(r.good)}.`
+    if(found.place.score<.5)row('','','Słabo widać koraliki, więc mogę się mylić. Pomoże zdjęcie prosto z góry i więcej światła.')
     if(r.missing.length)row('missing',first(r.missing,'want'),`Brakuje: ${named(r.missing,'want')}`)
     if(r.wrong.length)row('wrong',first(r.wrong,'want'),`Inny kolor, powinien być: ${named(r.wrong,'want')}`)
     if(r.extra.length)row('extra','',`Koralik, którego nie ma we wzorze: ${r.extra.length}`)
     if(r.unsure.length)row('','',`Tych sprawdź sam, bo mają kolor planszy: ${named(r.unsure,'want')}`)
-    for(const[k,other]of r.swapped)row('','',`${COLORS[k][0]} wygląda tu jak ${COLORS[other][0].toLowerCase()}. Tak też może być!`)}
+    for(const[k,other]of r.swapped)row('','',`${COLORS[k][0]} wygląda tu jak ${COLORS[other][0].toLowerCase()}. Tak też może być!`)
+    if(found.b.color&&pegs(found.b).length!==pegs(board).length)row('','',`Układacie na planszy ${describe(found.b)}, a w aplikacji jest wybrana ${describe(board)}. To nie szkodzi.`)}
   $('checkText').textContent=text;$('checkList').replaceChildren(...rows);drawCheck()}
 /* Bez połowy pasujących koralików na zdjęciu jest pewnie coś innego albo rogi są w złym miejscu. */
 const READABLE=.3

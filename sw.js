@@ -1,4 +1,4 @@
-const CACHE = 'prasowanki-94e2515be0ab'
+const CACHE = 'prasowanki-e8df2d84f86b'
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']
 
 self.addEventListener('install', e => {
