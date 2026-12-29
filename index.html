@@ -375,7 +375,7 @@ const PATTERNS=[
   {name:"Biedronka",group:'zwierzatka',rows:["...kk........kk...", "...kkk......kkk...", "....kkkkkkkkkk....", "....kkwkkkkwkk....", "....kkkkkkkkkk....", "..rrrrrrkkrrrrrr..", ".rrrrrrrkkrrrrrrr.", ".rrkkrrrkkrrrkkrr.", "rrrkkrrrkkrrrkkrrr", "rrrrrrrrkkrrrrrrrr", "rrrrrkkrkkrkkrrrrr", "rrkrrkkrkkrkkrrkrr", ".rkkrrrrkkrrrrkkr.", ".rrrrrrrkkrrrrrrr.", "..rrrrrrkkrrrrrr..", "....rrrrrrrrrr...."]},
   {name:"Motyl",group:'zwierzatka',rows:[".....kk....kk.....", ".lll.kkk..kkk.lll.", "lllll.kk..kk.lllll", "llpplllkkkklllppll", "lpyyplllkklllpyypl", "lpyypllkkkkllpyypl", "lppppllkkkkllppppl", ".llllllkkkkllllll.", "..lllllkkkklllll..", "..bbbbbkkkkbbbbb..", ".bbwwbbkkkkbbwwbb.", ".bbwwbbkkkkbbwwbb.", ".bbbbbb.kk.bbbbbb.", "..bbbb..kk..bbbb.."]},
   {name:"Rybka",group:'zwierzatka',rows:["......yyyyy.......", ".....yyyyyyy......", "....oooooooo......", "...oooowooooo...oo", "..ooooowoooooo.ooo", ".oowwoowoooowooooo", "ooowkoowoooowoooo.", "oooooowwoooowooo..", "kkooooowoooowoooo.", ".oooooowoooowooooo", "..ooooowoooooo.ooo", "...oooowooooo...oo", "....oooooooo......", "......yyyy........", ".......yy........."]},
-  {name:"Duże serce",group:'serca',part:'Serca',rows:["..rrrr......rrrr..", ".rrrrrr....rrrrrr.", "rrwwrrrrrrrrrrwwrr", "rrwrrrrrrrrrrrrwrr", "rrwrrrrrrrrrrrrwrr", "rrrrrrrrrrrrrrrrrr", "rrrrrrrrrrrrrrrrrr", ".rrrrrrrrrrrrrrrr.", "..rrrrrrrrrrrrrr..", "...rrrrrrrrrrrr...", "....rrrrrrrrrr....", ".....rrrrrrrr.....", "......rrrrrr......", ".......rrrr.......", "........rr........"]},
+  {name:"Duże serce",group:'rozne',rows:["..rrrr......rrrr..", ".rrrrrr....rrrrrr.", "rrwwrrrrrrrrrrwwrr", "rrwrrrrrrrrrrrrwrr", "rrwrrrrrrrrrrrrwrr", "rrrrrrrrrrrrrrrrrr", "rrrrrrrrrrrrrrrrrr", ".rrrrrrrrrrrrrrrr.", "..rrrrrrrrrrrrrr..", "...rrrrrrrrrrrr...", "....rrrrrrrrrr....", ".....rrrrrrrr.....", "......rrrrrr......", ".......rrrr.......", "........rr........"]},
   {name:"Tęcza",group:'przyroda',rows:[".....rrrrrrrr.....", "...rrrrrrrrrrrr...", "..rrroooooooorrr..", ".rrroooooooooorrr.", ".rroooyyyyyyooorr.", "rroooyyyyyyyyooorr", "rrooyyyggggyyyoorr", "rrooyyggggggyyoorr", "rooyygggbbgggyyoor", "rooyyggbbbbggyyoor", "wwwyyggbbbbggyywww", "wwwwwgbb..bbgwwwww", "wwwwwgbb..bbgwwwww", ".wwww........wwww."]},
   {name:"Muchomor",group:'przyroda',rows:[".....rrrrrrrr.....", "...rrrrrrrrrrrr...", "..rrwwrrrrrrwwrr..", ".rrrwwrrrrrrwwrrr.", ".rrrrrrrrrrrrrrrr.", "rrrrrrrwwwwrrrrrrr", "rwwrrrrwwwwrrrrwwr", "rwwrrrrrrrrrrrrwwr", "rrrrrrrrrrrrrrrrrr", ".rrrrrrrrrrrrrrrr.", "....wwwwwwwwww....", "....wkwwwwwwkw....", "....wkwwwwwwkw....", "....wwwwkkwwww....", "....wwwwwwwwww....", ".....wwwwwwww....."]},
   {name:"Aksolotl",group:'zwierzatka',rows:["r................r", "rr..pppppppppp..rr", ".rrpppppppppppprr.", "r.pppppppppppppp.r", "rrpppppppppppppprr", ".rpkkppppppppkkpr.", "rrpkwppppppppwkprr", "r.pkkppppppppkkp.r", ".rrpppppkkppppprr.", "rrllppppppppppllrr", "...pppppppppppp...", "....pppppppppp....", "...pppwwwwwwppp...", "..ppppwwwwwwpppp..", "....ppwwwwwwpp....", "....pppppppppp....", "....ppp....ppp...."]},
@@ -420,6 +420,19 @@ const PATTERNS=[
   {name:"Prezent",group:'swieta',part:'Zima i Boże Narodzenie',half:["..yyyy...", ".yy..yy..", ".yy...yy.", "..yyyyyyy", ".....yyyy", "rrrrrrryy", "rrrrrrryy", "rrrrrrryy", ".kkkkkkyy", ".rrrrrryy", ".rwrrrryy", ".rrrrwryy", ".rrrrrryy", ".rwrrrryy", ".rrrrwryy", ".rrrrrryy"]},
   {name:"Gwiazdka",group:'swieta',part:'Zima i Boże Narodzenie',half:["........y", "........y", ".......yy", ".......yy", "......yyy", "yyyyyyyyy", ".yyyyyyyy", "..yyyykyy", "...yyykyy", "....yyyyy", "....ypykk", "...yyyyyy", "...yyyyyy", "..yyyyyy.", "..yyyy...", ".yyy.....", ".y......."]},
   {name:"Bombka",group:'swieta',part:'Zima i Boże Narodzenie',half:["......yyy", "......yy.", "......yyy", "......kkk", ".....bbbb", "...bbbbbb", "..bbwbbbb", ".bbwbbbbb", ".bbbbbbbb", "yyyyyyyyy", "rwrrwrrwr", "yyyyyyyyy", ".bbbbbbbb", ".bbbbbbbb", "..bbbbbbb", "...bbbbbb", ".....bbbb"]},
+  {name:'Stajenka',group:'swieta',part:'Szopka',rows:['........yy........','.......yyyy.......','......yyyyyy......','........yy........','.......nnnn.......','......nnnnnn......','.....nnnbbnnn.....','....nnnbbbbnnn....','...nnnbbbbbbnnn...','..nnnbbbbbbbbnnn..','.nnnbbbbbbbbbbnnn.','nnnbbbbyyyybbbbnnn','.nnbbbyooooybbbnn.','.nnbbbyooooybbbnn.','.nnbbwwwwwwwwbbnn.','.nnbyyyyyyyyyybnn.','.nnbbnnnnnnnnbbnn.','.nnggggggggggggnn.']},
+  {name:'Dzieciątko',group:'swieta',part:'Szopka',rows:['.....yyyyyyyy.....','....yynnnnnnyy....','...yynnnnnnnnyy...','...ynoooooooony...','...ynokooookony...','...yooooooooooy...','...yopoorroopoy...','...yyooooooooyy...','....wwwwwwwwww....','y..wwwwwwwwwwww..y','yywwwwwwbbwwwwwwyy','yyywwwwwwwwwwwwyyy','nnnnnnnnnnnnnnnnnn','.nnnnnnnnnnnnnnnn.','..nnnnnnnnnnnnnn..','..nn..........nn..','.nnn..........nnn.','.nn............nn.']},
+  {name:'Maryja',group:'swieta',part:'Szopka',rows:['.....yyyyyyyy.....','....ybbbbbbbby....','...ybbbbbbbbbby...','...bbwwwwwwwwbb...','...bwoooooooowb...','...bwokooookowb...','...bwoooooooowb...','...bwpoorroopwb...','...bbwoooooowbb...','..bbbbwwwwwwbbbb..','..bbbbwwwwwwbbbb..','.bbbbbwoooowbbbbb.','.bbbbwwoooowwbbbb.','.bbbbwwwwwwwwbbbb.','.bbbbwwwwwwwwbbbb.','bbbbbwwwwwwwwbbbbb','bbbbbwwwwwwwwbbbbb','bbbbbbbbbbbbbbbbbb']},
+  {name:'Józef',group:'swieta',part:'Szopka',rows:['.....nnnnnnnn.....','....nnnnnnnnnn....','....nnoooooonn....','....nokooookon....','....noooooooon.yyy','....nnnnnnnnnn..yy','....nnnnrrnnnn..yy','.....nnnnnnnn...yy','...ggnnnnnnnngg.yy','..ggggnnnnnnggggyy','..ggggggnnggggggyy','.gggggggggggggggyy','.ggggyyyyyyyygggyy','.ooggggggggggggooy','..ggggggggggggggyy','..ggggggggggggggyy','..ggggggggggggggyy','...nnnnnnnnnnnn.yy']},
+  {name:'Pasterz',group:'swieta',part:'Szopka',rows:['.....nnnnnnnn.....','....nnnnnnnnnn....','..nnnnnnnnnnnnnn..','....kooooooook....','....kokooookok.nnn','....oooooooooo..nn','....opoorroopo..nn','.....oooooooo...nn','...wwwwwwwwwwww.nn','..rwwwwwwwwwwwwrnn','.rrwwwwwwwwwwwwrnn','.rrwwwwwwwwwwwwrnn','.rrrwwwwwwwwwwrrnn','.oorrrrrrrrrrrroon','...rrrrrrrrrrrr.nn','...rrrrrrrrrrrr.nn','...nnn......nnn.nn','...nnn......nnn.nn']},
+  {name:'Król Kacper',group:'swieta',part:'Szopka',rows:['....y...yy...y....','....yy.yyyy.yy....','....yyyyyyyyyy....','....yryyrryyry....','...noooooooooon...','...nookooookoon...','...noooooooooon...','...nnnnnnnnnnnn...','....nnnnrrnnnn....','..rrrnnnnnnnnrrr..','.rrrrrnnnnnnrrrrr.','.rrrpppnnnnppprrr.','.rroooooooooooorr.','.rrooyyyyyyyyoorr.','.rrrpyyyyyyyyprrr.','.rrrpppppppppprrr.','.rrrpppppppppprrr.','.rrrrrrrrrrrrrrrr.']},
+  {name:'Król Melchior',group:'swieta',part:'Szopka',rows:['....y...yy...y....','....yy.yyyy.yy....','....yyyyyyyyyy....','....ybyybbyyby....','...woooooooooow...','...wookooookoow...','...woooooooooow...','...wwwwwwwwwwww...','....wwwwrrwwww....','..lllwwwwwwwwlll..','.lllllwwwwwwlllll.','.lllbbbwwwwbbblll.','.llooyyyyyyyyooll.','.llooggggggggooll.','.lllbggggggggblll.','.lllbbbbbbbbbblll.','.lllbbbbbbbbbblll.','.llllllllllllllll.']},
+  {name:'Król Baltazar',group:'swieta',part:'Szopka',rows:['....y...yy...y....','....yy.yyyy.yy....','....yyyyyyyyyy....','....ygyyggyygy....','...knnnnnnnnnnk...','...knnwnnnnwnnk...','...knnnnnnnnnnk...','...kkkkkkkkkkkk...','....kkkkrrkkkk....','..gggkkkkkkkkggg..','.gggggkkkkkkggggg.','.gggoookkkkoooggg.','.ggnnyyyyyyyynngg.','.ggnnrrrrrrrrnngg.','.gggorrrrrrrroggg.','.gggooooooooooggg.','.gggooooooooooggg.','.gggggggggggggggg.']},
+  {name:'Anioł',group:'swieta',part:'Szopka',rows:['.....yyyyyyyy.....','....ynnnnnnnny....','....nnnnnnnnnn....','....noooooooon....','ww..nokooookon..ww','www.noooooooon.www','wwwwnpoorroopnwwww','wwwwwnoooooonwwwww','.wwwwwppppppwwwww.','.wwwwppppppppwwww.','..wwwppooooppwww..','...wwppooooppww...','....pppppppppp....','....pppppppppp....','...pppppppppppp...','..pppppppppppppp..','..yyyyyyyyyyyyyy..','......oo..oo......']},
+  {name:'Wielbłąd',group:'swieta',part:'Szopka',rows:['...nn.............','..oooo............','.ookoo............','oooooo......oo....','oooooo.....oooo...','...ooo....oooooo..','...ooo...oorrrroo.','...oooo.ooorrrroo.','...oooooooorrrrooo','....oooooooyyyyooo','.....ooooooooooo.o','......oooooooooo.n','......ooo....ooo..','......ooo....ooo..','......oo.....oo...','......oo.....oo...','......oo.....oo...','......nnn....nnn..']},
+  {name:'Osiołek',group:'swieta',part:'Szopka',rows:['..nn.nn...........','..nn.nn...........','..nnnnn...........','.nnnnnkk..........','nnnknnkk..........','wwnnnnnkk.........','wwwnnnnkknnnnnnn..','.ww.nnnnnnnnnnnnn.','....nnnnnnnnnnnnnn','....nnnnnnnnnnnn.n','....nnnnnnnnnnnn.k','.....nnnnnnnnnnn..','.....nnn....nnn...','.....nn.....nn....','.....nn.....nn....','.....kk.....kk....']},
+  {name:'Owieczka',group:'swieta',part:'Szopka',rows:['...wwww.wwww..','..wwwwwwwwwww.','.wwwwwwwwnnnn.','wwwwwwwwnnnnnn','wwwwwwwwwnknnn','wwwwwwwwwnnnnn','wwwwwwwwwwnnn.','.wwwwwwwwwww..','.wwwwwwwwww...','..wwwwwwww....','..kk...kk.....','..kk...kk.....']},
+  {name:'Gwiazda betlejemska',group:'swieta',part:'Szopka',rows:['........rr........','........rr........','.oo....rrrr....oo.','.oooo..oooo..oooo.','..oooo.oooo.oooo..','...oooyyyyyyooo...','....oyyyyyyyyo....','.rooyyyywwyyyyoor.','rrooyyywwwwyyyoorr','rrooyyywwwwyyyoorr','.rooyyyywwyyyyoor.','....oyyyyyyyyo....','...oooyyyyyyooo...','..oooo.oooo.oooo..','.oooo..oooo..oooo.','.oo....rrrr....oo.','........rr........','........rr........']},
   {name:"Pisanka",group:'swieta',part:'Wielkanoc',half:["......lll", "....lllll", "...llllll", "..yyyyyyy", "..ywyywyy", ".yyyyyyyy", ".pppppppp", "ppwpppwpp", "pwwwpwwwp", "ppwpppwpp", "bbbbbbbbb", "bybbybbyb", ".bbbbbbbb", ".gggggggg", "..ggggggg", "...gggggg", ".....gggg"]},
   {name:"Zajączek",group:'swieta',part:'Wielkanoc',half:["....nn...", "...nppn..", "...nppn..", "...nppn..", "...nppn..", "...nnnnnn", "..nnnnnnn", "..nnwwnnn", "..nnwknnn", "..npnnnnp", "..nnnnnkk", "...nnnnnn", "..nnyyyyy", ".nnyylyyl", ".nnbbbbbb", "..nyyyyyy", "...nyyyyy", "..nnnnnnn"]},
   {name:"Baranek",group:'swieta',part:'Wielkanoc',half:["......www", "....wwwww", "...wwwwww", "kk.wwwwww", "kkkwwkkkk", ".kkkkkkkk", "..kkwwkkk", "..kkwkkkk", "..wkkkkkk", ".wwkkkkpp", "wwwwkkkkk", "wwwwwwkkk", "wwwwwwwww", "wwwwwwwww", ".wwwwwwww", "..wwwwwww", "...kk....", "...kk...."]},
@@ -507,7 +520,7 @@ Object.entries(LETTERS).sort(([a],[b])=>(a<='9')-(b<='9')).forEach(([name,[note,
 /* Małe obrazki na małe prostokątne plansze. */
 const MINI=[
   {name:'Mini dino',group:'dino',rows:['.ggg....','gkgg....','gggg...g','..gggggg','.yggggg.','..gg.g..']},
-  {name:'Mini serce',group:'serca',part:'Serca',rows:['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...']},
+  {name:'Mini serce',group:'rozne',rows:['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...']},
   {name:'Mini kwiatek',group:'przyroda',rows:['..pp..','.pppp.','ppyypp','ppyypp','.pppp.','..pp..']},
   {name:'Mini duszek',group:'swieta',part:'Halloween',rows:['..llll..','.llllll.','lwkllwkl','llllllll','llpkkpll','llllllll','l.ll.ll.']},
   {name:'Mini kotek',group:'zwierzatka',rows:['o.....o','oo...oo','ooooooo','okoooko','ooopooo','.owwwo.']},
@@ -522,6 +535,10 @@ const MINI=[
   {name:'Mini domek',group:'rozne',rows:['...r...','..rrr..','.rrrrr.','rrrrrrr','.ybyyy.','.yyyny.','.yyyny.']},
   {name:'Mini choinka',group:'swieta',part:'Zima i Boże Narodzenie',rows:['...y...','...g...','..ggg..','.grggg.','..ggg..','.ggygg.','ggggggg','...n...']},
   {name:'Mini gwiazdka',group:'swieta',part:'Zima i Boże Narodzenie',rows:['...y...','..yyy..','yyyyyyy','.yyyyy.','.yyyyy.','yy...yy']},
+  {name:'Mini żłóbek',group:'swieta',part:'Szopka',rows:['..yyyy..','.yooooy.','.ykooky.','.yooooy.','ywwwwwwy','nwwwwwwn','nnnnnnnn','.nn..nn.']},
+  {name:'Mini aniołek',group:'swieta',part:'Szopka',rows:['..yyy..','.ynnny.','..kok..','w.ooo.w','wwpppww','.wpppw.','..ppp..','.ppppp.']},
+  {name:'Mini król',group:'swieta',part:'Szopka',rows:['y.y.y','yyyyy','okoko','nnrnn','rnnnr','rryrr','ryyyr','rrrrr']},
+  {name:'Mini owieczka',group:'swieta',part:'Szopka',rows:['..www...','.wwwwnnn','wwwwwnkn','wwwwwnnn','.wwwww..','.k..k...']},
   {name:'Mini pisanka',group:'swieta',part:'Wielkanoc',rows:['..pp..','.pppp.','yyyyyy','pwppwp','bbbbbb','pppppp','.pppp.']},
   {name:'Mini dynia',group:'swieta',part:'Halloween',rows:['...g...','.ooooo.','okoooko','ooooooo','okkkkko','.ooooo.']},
   {name:'Mini nietoperz',group:'swieta',part:'Halloween',rows:['..k..k..','k.kkkk.k','kkykkykk','kkkkkkkk','k.kkkk.k','...kk...']}]
@@ -562,21 +579,21 @@ const SHAPED=[
   {name:'Okrągły księżyc',group:'kosmos',shapes:ROUND,min:6,paint:q=>spot(q,.3,-.15,.11)?'k':Math.abs(Math.hypot(q.x,q.y-.05)-.42)<.07&&q.y>.3?'k':Math.hypot(q.x+.5,q.y+.6)<.17||Math.hypot(q.x-.66,q.y-.35)<.15||Math.hypot(q.x+.45,q.y-.68)<.12?'l':'w'},
   {name:'Ziemia',group:'kosmos',shapes:ROUND,min:6,paint:q=>Math.abs(q.y)>.86?'w':Math.hypot(q.x+.42,q.y+.35)<.36||Math.hypot(q.x+.2,q.y-.35)<.27||Math.hypot(q.x-.5,q.y+.08)<.34||Math.hypot(q.x-.55,q.y-.55)<.15?'g':'b'},
   {name:'Piłka',group:'rozne',shapes:ROUND,min:6,paint:q=>q.t<.3||q.t>.72&&q.wave>.1?'k':'w'},
-  {name:'Sercuś',group:'serca',part:'Serca',shapes:HEART,min:6,paint:q=>spot(q,.34,-.3,.15)?'k':spot(q,.62,.02,.13)?'p':Math.min(q.u,q.v)===Math.round(q.size*.45)&&Math.abs(q.u-q.v)<=q.size/3.4?'k':'r'},
-  {name:'Fioletka',group:'serca',part:'Serca',shapes:HEART,min:6,paint:q=>spot(q,.38,-.28,.1)?'k':spot(q,.38,-.28,.23)?'w':q.y>.16&&q.y<.3&&Math.abs(q.x)<.34?'k':q.y>=.3&&q.y<.4&&Math.abs(q.x)<.2?'w':spot(q,.5,-.9,.2)?'p':'l'},
-  {name:'Lisek',group:'serca',part:'Serca',shapes:HEART,min:6,paint:q=>q.y>.7?'k':spot(q,.36,-.18,.12)?'k':spot(q,.5,-.85,.2)?'n':Math.abs(q.x)>.2&&q.y>.02?'w':'o'},
-  {name:'Truskawka',group:'serca',part:'Serca',shapes:HEART,min:4,paint:q=>q.y<-.62||(q.y<-.36&&Math.abs(q.x)<.2)?'g':q.u%3===1&&q.v%3===1?'y':'r'},
-  {name:'Miś w sercu',group:'serca',part:'Serca',shapes:HEART,min:6,paint:q=>spot(q,.5,-.82,.18)?'p':spot(q,.3,-.24,.11)?'k':spot(q,0,.04,.12)?'k':spot(q,0,.14,.29)?'w':'n'},
-  {name:'Biedronkowe serce',group:'serca',part:'Serca',shapes:HEART,min:6,paint:q=>Math.abs(q.x)<.06||spot(q,.42,-.55,.17)||spot(q,.68,-.2,.16)||spot(q,.3,.02,.15)?'k':'r'},
-  {name:'Kratka',group:'serca',part:'Serca',shapes:HEART,min:3,paint:q=>(Math.floor(q.u/2)+Math.floor(q.v/2))%2?'w':'p'},
-  {name:'Serce w sercu',group:'serca',part:'Serca',shapes:HEART,min:3,paint:q=>'rpwpr'[q.depth%4]},
-  {name:'Wesoła gwiazda',group:'serca',part:'Gwiazdy',shapes:STAR,min:5,paint:q=>starFace(q)??'y'},
-  {name:'Rozgwiazda',group:'serca',part:'Gwiazdy',shapes:STAR,min:5,paint:q=>starFace(q)??(q.u===q.v&&q.u>2&&q.u%2===q.size%2?'y':'o')},
-  {name:'Lśniąca gwiazda',group:'serca',part:'Gwiazdy',shapes:STAR,min:2,paint:q=>q.u>q.v?'o':'y'},
-  {name:'Kolorowe ramiona',group:'serca',part:'Gwiazdy',shapes:STAR,min:2,paint:q=>q.ring?'rygbp'[q.arm]:'w'},
-  {name:'Gwiazda w gwieździe',group:'serca',part:'Gwiazdy',shapes:STAR,min:3,paint:q=>'bwry'[q.depth%4]},
-  {name:'Gwiazda w kratkę',group:'serca',part:'Gwiazdy',shapes:STAR,min:3,paint:q=>(q.u+q.v)%2?'p':'w'},
-  {name:'Mroźna gwiazda',group:'serca',part:'Gwiazdy',shapes:STAR,min:4,paint:q=>q.u===q.v||q.v===0&&q.u<q.size?'w':q.depth?'b':'l'},
+  {name:'Sercuś',group:'serca',shapes:HEART,min:6,paint:q=>spot(q,.34,-.3,.15)?'k':spot(q,.62,.02,.13)?'p':Math.min(q.u,q.v)===Math.round(q.size*.45)&&Math.abs(q.u-q.v)<=q.size/3.4?'k':'r'},
+  {name:'Fioletka',group:'serca',shapes:HEART,min:6,paint:q=>spot(q,.38,-.28,.1)?'k':spot(q,.38,-.28,.23)?'w':q.y>.16&&q.y<.3&&Math.abs(q.x)<.34?'k':q.y>=.3&&q.y<.4&&Math.abs(q.x)<.2?'w':spot(q,.5,-.9,.2)?'p':'l'},
+  {name:'Lisek',group:'serca',shapes:HEART,min:6,paint:q=>q.y>.7?'k':spot(q,.36,-.18,.12)?'k':spot(q,.5,-.85,.2)?'n':Math.abs(q.x)>.2&&q.y>.02?'w':'o'},
+  {name:'Truskawka',group:'serca',shapes:HEART,min:4,paint:q=>q.y<-.62||(q.y<-.36&&Math.abs(q.x)<.2)?'g':q.u%3===1&&q.v%3===1?'y':'r'},
+  {name:'Miś w sercu',group:'serca',shapes:HEART,min:6,paint:q=>spot(q,.5,-.82,.18)?'p':spot(q,.3,-.24,.11)?'k':spot(q,0,.04,.12)?'k':spot(q,0,.14,.29)?'w':'n'},
+  {name:'Biedronkowe serce',group:'serca',shapes:HEART,min:6,paint:q=>Math.abs(q.x)<.06||spot(q,.42,-.55,.17)||spot(q,.68,-.2,.16)||spot(q,.3,.02,.15)?'k':'r'},
+  {name:'Kratka',group:'serca',shapes:HEART,min:3,paint:q=>(Math.floor(q.u/2)+Math.floor(q.v/2))%2?'w':'p'},
+  {name:'Serce w sercu',group:'serca',shapes:HEART,min:3,paint:q=>'rpwpr'[q.depth%4]},
+  {name:'Wesoła gwiazda',group:'serca',shapes:STAR,min:5,paint:q=>starFace(q)??'y'},
+  {name:'Rozgwiazda',group:'serca',shapes:STAR,min:5,paint:q=>starFace(q)??(q.u===q.v&&q.u>2&&q.u%2===q.size%2?'y':'o')},
+  {name:'Lśniąca gwiazda',group:'serca',shapes:STAR,min:2,paint:q=>q.u>q.v?'o':'y'},
+  {name:'Kolorowe ramiona',group:'serca',shapes:STAR,min:2,paint:q=>q.ring?'rygbp'[q.arm]:'w'},
+  {name:'Gwiazda w gwieździe',group:'serca',shapes:STAR,min:3,paint:q=>'bwry'[q.depth%4]},
+  {name:'Gwiazda w kratkę',group:'serca',shapes:STAR,min:3,paint:q=>(q.u+q.v)%2?'p':'w'},
+  {name:'Mroźna gwiazda',group:'serca',shapes:STAR,min:4,paint:q=>q.u===q.v||q.v===0&&q.u<q.size?'w':q.depth?'b':'l'},
   {name:'Tęczowe warstwy',group:'rozne',shapes:[...ROUND,...STAR],min:2,paint:q=>RAINBOW[q.depth%7]},
   {name:'Tęczowe paski',group:'rozne',shapes:ANY,min:1,paint:q=>RAINBOW[Math.min(6,Math.floor((q.y+1)/2*7))]}]
 const depthCache={}
@@ -592,8 +609,8 @@ function paintShape(p,b){const e=extent(b),hw=Math.max(.5,(e.w-1)/2),hh=Math.max
 const suits=(p,b)=>p.shapes.includes(b.shape)&&(b.shape==='rect'||b.w>=p.min)
 const beadsFor=(p,b)=>p.paint?paintShape(p,b):fitPattern(p.rows,b)
 
-const GROUPS={zabawy:'Zabawy',stworki:'Stworki',zwierzatka:'Zwierzęta',dino:'Dinozaury',kosmos:'Kosmos',pojazdy:'Pojazdy',jedzenie:'Jedzenie',przyroda:'Przyroda',swieta:'Święta',serca:'Serca i gwiazdy',litery:'Litery',rozne:'Różne'}
-const PARTS={stworki:['Buźki','Stworki'],swieta:['Zima i Boże Narodzenie','Halloween','Wielkanoc'],serca:['Serca','Gwiazdy']}
+const GROUPS={zabawy:'Zabawy',stworki:'Stworki',zwierzatka:'Zwierzęta',dino:'Dinozaury',kosmos:'Kosmos',pojazdy:'Pojazdy',jedzenie:'Jedzenie',przyroda:'Przyroda',swieta:'Święta',serca:'Serca',litery:'Litery',rozne:'Różne'}
+const PARTS={stworki:['Buźki','Stworki'],swieta:['Szopka','Zima i Boże Narodzenie','Halloween','Wielkanoc']}
 function fitScale(rows,b){const w=rows[0].length,h=rows.length,e=extent(b),room={heart:.72,star:.42}[b.shape]??.82
   return b.shape==='rect'?Math.min(1,b.w/w,b.h/h):Math.min(1,e.w*room/w,e.h*room/h)}
 function fitPattern(rows,b){const w=rows[0].length,h=rows.length,scale=fitScale(rows,b),out={}
@@ -629,8 +646,11 @@ function fitting(g){const inTab=p=>p.group===g,roomy=p=>fitScale(p.rows,board)==
   return[...PATTERNS.filter(p=>inTab(p)&&roomy(p)),...SHAPED.filter(p=>inTab(p)&&suits(p,board)),...board.shape==='rect'?MINI.filter(p=>inTab(p)&&roomy(p)):[]]}
 const pictureTile=p=>patternTile(p.skin?{...p,note:'Wybierz kolor'}:p,()=>p.skin?offerSkins(p):usePattern(p,board))
 const pictureTiles=(g,list)=>PARTS[g]?PARTS[g].flatMap(part=>{const some=list.filter(p=>p.part===part);return some.length?[title(part),...some.map(pictureTile)]:[]}):list.map(pictureTile)
-function showTab(g){tab=g;store.set('tab',g);
-  $('tabs').innerHTML=Object.entries(GROUPS).map(([k,label])=>`<button data-tab="${k}" aria-pressed="${k===g}">${label}</button>`).join('')
+/* Obrazki dla plansz w kształcie serca i gwiazdy nie pasują nigdzie indziej, więc na innych planszach nie ma tej kategorii. */
+const groupsFor=b=>Object.entries(GROUPS).filter(([k])=>k!=='serca'||HEART.includes(b.shape)||STAR.includes(b.shape)).map(([k,label])=>[k,k==='serca'&&STAR.includes(b.shape)?'Gwiazdy':label])
+function showTab(g){if(!groupsFor(board).some(([k])=>k===g))g='stworki'
+  tab=g;store.set('tab',g);
+  $('tabs').innerHTML=groupsFor(board).map(([k,label])=>`<button data-tab="${k}" aria-pressed="${k===g}">${label}</button>`).join('')
   $('tabs').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'});$('patterns').scrollTop=0
   const all=PATTERNS.filter(p=>p.group===g),fits=fitting(g),tooBig=all.filter(p=>!fits.includes(p)),note=document.createElement('h3')
   note.className='wide';note.innerHTML='Za duże na tę planszę<small>Dotknij obrazka, a coś zaproponujemy.</small>'
